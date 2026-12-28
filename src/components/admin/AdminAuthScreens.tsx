@@ -179,8 +179,9 @@ export function AdminAuthScreens({
     setErrorMsg(null);
     setInfoMsg(null);
     try {
+      const basePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
       await sendPasswordResetEmail(auth, email.trim(), {
-        url: `${window.location.origin}/admin/reset-password`,
+        url: `${window.location.origin}${basePath}/admin/reset-password`,
       });
       setInfoMsg(
         `Password reset instructions sent to ${email.trim()}. Follow the link in your email to set a new password.`

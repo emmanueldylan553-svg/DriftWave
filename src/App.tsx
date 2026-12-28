@@ -12,21 +12,41 @@ import { SystemsSection } from './components/public/SystemsSection';
 import { TrustBarSection } from './components/public/TrustBarSection';
 import { InterestOption } from './types/quote';
 
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function getAppPath(): string {
+  const raw = window.location.pathname || '/';
+  if (BASE_PATH && BASE_PATH !== '/' && raw.startsWith(BASE_PATH)) {
+    const stripped = raw.slice(BASE_PATH.length);
+    return stripped.startsWith('/') ? stripped : `/${stripped}`;
+  }
+  return raw;
+}
+
+function toBrowserPath(appPath: string): string {
+  const normalized = appPath.startsWith('/') ? appPath : `/${appPath}`;
+  if (BASE_PATH && BASE_PATH !== '/') {
+    return `${BASE_PATH}${normalized}`;
+  }
+  return normalized;
+}
+
 export default function App() {
-  const [pathname, setPathname] = useState<string>(() => window.location.pathname || '/');
+  const [pathname, setPathname] = useState<string>(() => getAppPath());
   const [preselectedInterest, setPreselectedInterest] = useState<InterestOption | null>(null);
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(window.location.pathname || '/');
+      setPathname(getAppPath());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigate = useCallback((path: string) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    const browserPath = toBrowserPath(path);
+    if (window.location.pathname !== browserPath) {
+      window.history.pushState({}, '', browserPath);
       setPathname(path);
       window.scrollTo({ top: 0, behavior: 'auto' });
     }

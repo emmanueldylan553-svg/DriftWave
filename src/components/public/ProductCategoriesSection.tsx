@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import camerasDoorbellsImg from '../../assets/images/cat_cameras_doorbells_1795717871444.jpg';
+import motionLightingImg from '../../assets/images/cat_motion_lighting_1795717872373.jpg';
+import smartAlarmImg from '../../assets/images/cat_smart_alarm_1795717872822.jpg';
 import { InterestOption } from '../../types/quote';
 
 interface ProductCategoriesSectionProps {
@@ -17,7 +20,7 @@ const CATEGORIES: {
   {
     title: 'Cameras & doorbells',
     summary: 'Watch driveways, verandas and front gates in sharp 2K detail.',
-    image: '/src/assets/images/cat_cameras_doorbells_1795717871444.jpg',
+    image: camerasDoorbellsImg,
     imageAlt: 'Solar wireless camera and video doorbell mounted next to a timber front door',
     items: [
       'Solar wireless camera',
@@ -30,7 +33,7 @@ const CATEGORIES: {
   {
     title: 'Solar & wired lighting',
     summary: 'Automatic perimeter illumination that deters intruders on approach.',
-    image: '/src/assets/images/cat_motion_lighting_1795717872373.jpg',
+    image: motionLightingImg,
     imageAlt: 'Stone perimeter wall and driveway illuminated by motion sconces and solar floodlights',
     items: [
       'Solar motion floodlight',
@@ -43,7 +46,7 @@ const CATEGORIES: {
   {
     title: 'Smart & alarm',
     summary: 'Instant door alerts, indoor deterrence and automated lighting schedules.',
-    image: '/src/assets/images/cat_smart_alarm_1795717872822.jpg',
+    image: smartAlarmImg,
     imageAlt: 'Home entryway with smart alarm keypad, wireless door sensor and smart lamp',
     items: [
       'Door & window contact sensors',

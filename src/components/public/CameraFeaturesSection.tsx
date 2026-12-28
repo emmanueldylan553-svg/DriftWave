@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { Camera, Check } from 'lucide-react';
+import hdrDetailImg from '../../assets/images/feat_hdr_detail_1795717872360.jpg';
+import nightColourImg from '../../assets/images/feat_night_colour_1795717874642.jpg';
+import prerollGateImg from '../../assets/images/feat_preroll_gate_1795717874312.jpg';
+import wideFovImg from '../../assets/images/feat_wide_fov_1795717874095.jpg';
 
 interface FeatureTab {
   id: string;
@@ -23,7 +27,7 @@ const FEATURE_TABS: FeatureTab[] = [
       'Balanced exposure from bright gate to shaded veranda',
       'Sharp digital zoom without blocky grain',
     ],
-    image: '/src/assets/images/feat_hdr_detail_1795717872360.jpg',
+    image: hdrDetailImg,
     imageAlt: 'High dynamic range camera view across a sunlit driveway and shaded veranda',
   },
   {
@@ -37,7 +41,7 @@ const FEATURE_TABS: FeatureTab[] = [
       'Straight wall and gate lines at the frame edges',
       'Cleaner coverage with fewer mounting points',
     ],
-    image: '/src/assets/images/feat_wide_fov_1795717874095.jpg',
+    image: wideFovImg,
     imageAlt: 'Wide rectilinear security view across perimeter gate, driveway and walkway',
   },
   {
@@ -51,7 +55,7 @@ const FEATURE_TABS: FeatureTab[] = [
       'Captures vehicles turning in before reaching the gate',
       'Instant timeline playback from your phone',
     ],
-    image: '/src/assets/images/feat_preroll_gate_1795717874312.jpg',
+    image: prerollGateImg,
     imageAlt: 'Residential entry gate and lit walkway at twilight',
   },
   {
@@ -65,7 +69,7 @@ const FEATURE_TABS: FeatureTab[] = [
       'Spotlights trigger only on people or vehicles',
       'Zero blinding glare into neighbours’ windows',
     ],
-    image: '/src/assets/images/feat_night_colour_1795717874642.jpg',
+    image: nightColourImg,
     imageAlt: 'Full colour night exterior view of a residential veranda and garden',
   },
 ];

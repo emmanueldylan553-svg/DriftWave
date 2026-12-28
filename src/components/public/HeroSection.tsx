@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Shield } from 'lucide-react';
+import heroHomeDuskCamera from '../../assets/images/hero_home_dusk_camera_1795717871672.jpg';
 
-const HERO_IMAGE = '/src/assets/images/hero_home_dusk_camera_1795717871672.jpg';
+const HERO_IMAGE = heroHomeDuskCamera;
 
 export function HeroSection() {
   const [imgFailed, setImgFailed] = useState(false);
