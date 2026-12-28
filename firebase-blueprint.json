@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "QuoteRequest": {
+      "title": "Quote Request",
+      "description": "Lead-capture submission from the Drift Wave four-step quote quiz.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the property owner or contact person.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address.",
+          "minLength": 3,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number.",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "propertyType": {
+          "type": "string",
+          "description": "Type of property to secure.",
+          "enum": ["house", "townhome", "condo", "business"]
+        },
+        "openings": {
+          "type": "string",
+          "description": "Number of doors and windows requiring coverage.",
+          "enum": ["1", "2", "3", "4+"]
+        },
+        "interests": {
+          "type": "array",
+          "description": "Equipment categories selected in the quiz (1 to 6 items)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Pipeline stage managed by staff.",
+          "enum": ["new", "contacted", "quoted", "scheduled", "won", "lost"]
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal staff notes on the quote request.",
+          "maxLength": 2000
+        },
+        "source": {
+          "type": "string",
+          "description": "Submission origin identifier.",
+          "enum": ["website_quote_quiz"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "propertyType",
+        "openings",
+        "interests",
+        "status",
+        "notes",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "Admin Member",
+      "description": "Staff member granted access to the private Drift Wave admin portal.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/quoteRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/QuoteRequest"
+      },
+      "description": "Quote quiz leads. Visitors may create with status='new' and source='website_quote_quiz'; only verified admin staff may read, update status/notes, or delete."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminMember"
+      },
+      "description": "Verified staff admin accounts keyed by Firebase Auth UID."
+    }
+  }
+}

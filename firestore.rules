@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'emmanueldylan553@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidQuoteRequest(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'name', 'email', 'phone', 'propertyType', 'openings',
+          'interests', 'status', 'notes', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'email', 'phone', 'propertyType', 'openings',
+          'interests', 'status', 'notes', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40 &&
+        data.propertyType in ['house', 'townhome', 'condo', 'business'] &&
+        data.openings in ['1', '2', '3', '4+'] &&
+        data.interests is list &&
+        data.interests.size() >= 1 &&
+        data.interests.size() <= 6 &&
+        data.interests.hasOnly([
+          'solar_cameras',
+          'poe_system',
+          'video_doorbell',
+          'solar_lighting',
+          'smart_plugs_bulbs',
+          'alarm_sensors'
+        ]) &&
+        data.status in ['new', 'contacted', 'quoted', 'scheduled', 'won', 'lost'] &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.source == 'website_quote_quiz' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data is map &&
+        data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'displayName', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.role == 'admin' &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.createdAt is timestamp;
+    }
+
+    match /quoteRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin() && resource.data.source == 'website_quote_quiz';
+      allow create: if isValidId(requestId) &&
+        isValidQuoteRequest(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().notes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidQuoteRequest(incoming()) &&
+        isValidId(requestId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().source == existing().source &&
+        incoming().name == existing().name &&
+        incoming().email == existing().email &&
+        incoming().phone == existing().phone &&
+        incoming().propertyType == existing().propertyType &&
+        incoming().openings == existing().openings &&
+        incoming().interests == existing().interests &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() && resource.data.role == 'admin';
+      allow create: if isValidId(userId) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isValidAdminMember(incoming()) &&
+        isValidId(userId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'displayName']) &&
+        isAdmin();
+      allow delete: if isValidId(userId) && userId != request.auth.uid && isAdmin();
+    }
+  }
+}
